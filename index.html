@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S.E.R Games</title>
+<meta name="description" content="S.E.R Games — an independent studio making apps and games. Shipped: MPSC Warriors. Something new is in development.">
+<link rel="icon" href="/assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..500;1,6..96,400&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+
+<header>
+  <a class="brand" href="/">
+    <img src="/assets/logo.png" alt="S.E.R Games">
+    <span>S.E.R Games</span>
+  </a>
+  <nav>
+    <a href="/#games" aria-current="page">Games</a>
+    <a href="/devlog/">Devlog</a>
+    <a href="/#studio">Studio</a>
+  </nav>
+  <a class="cta" href="/#notify">Get notified</a>
+</header>
+
+<section class="hero">
+  <div class="hero-content">
+    <img class="mark" src="/assets/logo.png" alt="">
+    <div class="label">Independent studio · apps &amp; games</div>
+    <h1 class="serif">S.E.R Games</h1>
+    <p>We shipped MPSC Warriors. We're building something new, and we're not saying what yet.</p>
+    <div class="actions">
+      <a class="primary" href="#notify">Get notified</a>
+      <a href="#games">See what we've shipped</a>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="games">
+  <div class="wrap">
+    <h2>One shipped title.<br>More on the way.</h2>
+    <div class="rule"></div>
+    <div class="game-card">
+      <span class="tag">Shipped</span>
+      <h3>MPSC Warriors</h3>
+      <p>Our first shipped title — a multiplayer game built and played at school, real students in real matches. It's where S.E.R Games started.</p>
+      <div class="meta">
+        <div><span>Type</span><span>Multiplayer</span></div>
+        <div><span>Status</span><span>Shipped</span></div>
+        <div><span>Studio</span><span>S.E.R Games</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="teaser" id="notify">
+  <span class="glyph"></span>
+  <div class="label">In development</div>
+  <h2>Something new is coming. We're not ready to say what.</h2>
+  <p>Leave your email and you'll be the first to hear when there's something worth telling you.</p>
+  <form class="signup" id="signup-form">
+    <input type="email" name="email" placeholder="you@address" required autocomplete="email">
+    <button type="submit">Notify me</button>
+  </form>
+  <div class="signup-status" id="signup-status" role="status" aria-live="polite"></div>
+</div>
+
+<section class="block" id="studio">
+  <div class="wrap">
+    <h2>The Studio</h2>
+    <div class="rule"></div>
+    <div style="display:flex; flex-direction:column; gap:22px; font-size:14px; line-height:1.85; color:var(--bone-dim); font-weight:300;">
+      <div>S.E.R Games is an independent studio making apps and games. MPSC Warriors was our first shipped title — a multiplayer game built for and played at school. We're now heads-down on something new.</div>
+      <a href="/devlog/" style="font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:0.18em; text-transform:uppercase; color:var(--bone); border-bottom:1px solid var(--line-strong); align-self:flex-start; padding-bottom:4px;">Read the devlog</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>© 2026 S.E.R Games</span>
+  <div class="links">
+    <a href="/devlog/">Devlog</a>
+  </div>
+</footer>
+
+<script>
+  const form = document.getElementById('signup-form');
+  const status = document.getElementById('signup-status');
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = form.email.value.trim();
+    const button = form.querySelector('button');
+    button.disabled = true;
+    status.textContent = 'Sending…';
+    status.removeAttribute('data-state');
+    try {
+      const res = await fetch('/api/subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, source: 'homepage' }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Something went wrong.');
+      status.textContent = "You're on the list.";
+      status.dataset.state = 'ok';
+      form.reset();
+    } catch (err) {
+      status.textContent = err.message || 'Something went wrong. Try again.';
+      status.dataset.state = 'error';
+    } finally {
+      button.disabled = false;
+    }
+  });
+</script>
+
+</body>
+</html>
