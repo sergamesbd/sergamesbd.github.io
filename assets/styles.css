@@ -70,6 +70,7 @@
   .game-card .meta div { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 10px; }
   .game-card .meta span:last-child { color: var(--bone); }
   .game-card .play-link { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--bone); border-bottom: 1px solid var(--line-strong); align-self: flex-start; padding-bottom: 4px; margin-top: 4px; }
+  .game-list { display: flex; flex-direction: column; gap: 24px; }
 
   .teaser {
     background: var(--bg-alt); padding: 96px 40px; text-align: center;
