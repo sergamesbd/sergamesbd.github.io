@@ -1,0 +1,9 @@
+{
+  "name": "sergamesbd-website",
+  "version": "1.0.0",
+  "private": true,
+  "description": "S.E.R Games studio website and backend",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.4"
+  }
+}

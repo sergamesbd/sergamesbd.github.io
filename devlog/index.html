@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Devlog — S.E.R Games</title>
+<meta name="description" content="Development notes from S.E.R Games.">
+<link rel="icon" href="/assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..500;1,6..96,400&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+
+<header>
+  <a class="brand" href="/">
+    <img src="/assets/logo.png" alt="S.E.R Games">
+    <span>S.E.R Games</span>
+  </a>
+  <nav>
+    <a href="/#games">Games</a>
+    <a href="/devlog/" aria-current="page">Devlog</a>
+    <a href="/#studio">Studio</a>
+  </nav>
+  <a class="cta" href="/#notify">Get notified</a>
+</header>
+
+<div class="devlog-header">
+  <div class="label serif" style="font-family:'IBM Plex Mono', monospace;">Devlog</div>
+  <h1 class="serif">Notes from development</h1>
+  <p>Short updates as we build. Nothing here about the new project yet — that comes later.</p>
+</div>
+
+<div class="devlog-list" id="devlog-list">
+  <div class="devlog-empty">Loading…</div>
+</div>
+
+<footer>
+  <span>© 2026 S.E.R Games</span>
+  <div class="links">
+    <a href="/">Home</a>
+  </div>
+</footer>
+
+
+<!-- Fill these in once your Supabase project exists (see README.md). The
+     anon key is safe to expose here — schema.sql only lets it read rows
+     where published = true. -->
+<script>
+  window.SUPABASE_URL = 'REPLACE_WITH_YOUR_SUPABASE_URL';
+  window.SUPABASE_ANON_KEY = 'REPLACE_WITH_YOUR_SUPABASE_ANON_KEY';
+</script>
+<script
+  src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"
+  onerror="document.getElementById('devlog-list').innerHTML = '<div class=&quot;devlog-empty&quot;>Couldn\'t load posts right now.</div>'"
+></script>
+<script>
+  const list = document.getElementById('devlog-list');
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  function render(posts) {
+    if (!posts.length) {
+      list.innerHTML = '<div class="devlog-empty">No posts yet. Check back soon.</div>';
+      return;
+    }
+    list.innerHTML = posts.map((post) => `
+      <article class="devlog-post">
+        <span class="date">${new Date(post.published_at || post.created_at).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}</span>
+        <h2 class="serif">${escapeHtml(post.title)}</h2>
+        <p>${escapeHtml(post.body).slice(0, 220)}${post.body.length > 220 ? '…' : ''}</p>
+      </article>
+    `).join('');
+  }
+
+  async function load() {
+    if (window.SUPABASE_URL.startsWith('REPLACE_')) {
+      list.innerHTML = '<div class="devlog-empty">Devlog isn\'t connected yet.</div>';
+      return;
+    }
+    if (typeof window.supabase === 'undefined') {
+      list.innerHTML = '<div class="devlog-empty">Couldn\'t load posts right now.</div>';
+      return;
+    }
+    try {
+      const client = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+      const { data, error } = await client
+        .from('posts')
+        .select('title, body, published_at, created_at')
+        .eq('published', true)
+        .order('published_at', { ascending: false });
+      if (error) throw error;
+      render(data || []);
+    } catch (err) {
+      console.error(err);
+      list.innerHTML = '<div class="devlog-empty">Couldn\'t load posts right now.</div>';
+    }
+  }
+
+  load();
+</script>
+
+</body>
+</html>
