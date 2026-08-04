@@ -4,11 +4,14 @@ Static site + a small backend: a Vercel serverless function for email
 signups, backed by a Supabase database. No build step — plain HTML/CSS/JS.
 
 ```
-index.html          Homepage (hero, MPSC Warriors, "in development" signup)
-devlog/index.html   Devlog list, reads published posts from Supabase
-assets/              Logo + shared stylesheet
-api/subscribe.js    Serverless function: validates + stores signup emails
-supabase/schema.sql  Table definitions + row-level security policies
+index.html            Homepage (hero, portfolio, "in development" signup, studio)
+devlog/index.html     Devlog list, reads published posts from Supabase
+404.html              Custom not-found page
+robots.txt            Allows all crawlers
+assets/               Logo + shared stylesheet
+api/subscribe.js      Serverless function: validates + stores signup emails
+supabase/schema.sql   Table definitions + row-level security policies
+supabase/seed_posts.sql  Optional starting devlog posts
 ```
 
 ## 1. Create the Supabase project
@@ -28,6 +31,9 @@ supabase/schema.sql  Table definitions + row-level security policies
    - **anon / public key**
    - **service_role key** (click "reveal" — keep this one secret, never put
      it in a file that gets committed or shipped to the browser)
+4. Optional: also paste in `supabase/seed_posts.sql` and run it to start the
+   devlog with three real posts instead of launching empty. Edit or delete
+   any of them afterward from **Table Editor → posts**.
 
 ## 2. Wire the anon key into the devlog page
 
@@ -51,9 +57,11 @@ To publish a devlog post later: Supabase dashboard → **Table Editor** →
 
 1. Go to [vercel.com](https://vercel.com), sign up (GitHub login is easiest),
    and click **Add New → Project**.
-2. Import the `sergamesbd/sergamesbd.github.io` GitHub repo. Vercel
-   auto-detects this as a static project with a serverless function in
-   `api/` — no framework preset or build command needed.
+2. Import the `sergamesbd/sergamesbd.github.io` GitHub repo. **Framework
+   Preset must be set to "Other"** — Vercel sometimes guesses "Next.js" from
+   `package.json` alone, which fails the build with "No Next.js version
+   detected." This is a plain static site with a serverless function in
+   `api/` — no build command needed either way.
 3. Before deploying, open **Environment Variables** and add:
    | Name | Value |
    |---|---|
