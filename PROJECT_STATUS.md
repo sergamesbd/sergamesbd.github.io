@@ -36,15 +36,18 @@ row-level security only lets it read posts marked `published = true`.
 
 | File | What it does |
 |---|---|
-| `index.html` | Homepage — hero, portfolio (MPSC Warriors, Sphere Flyer), "in development" email signup, studio section |
+| `index.html` | Homepage — hero, portfolio grouped into Apps (AgeCalc, WhenLast, Numboid) / Games (MPSC Warriors, Sphere Flyer) / Earlier titles (Ultimate Street Football 2023, SkyCraft), "in development" email signup, studio section |
+| `about/index.html` | Full studio narrative — what's shipped, how the studio works, what's next |
+| `admin/index.html` | Password-protected panel — create/edit/publish/delete devlog posts, view subscribers, no code needed. Locked to one Supabase Auth account |
 | `devlog/index.html` | Devlog list, reads published posts live from Supabase |
 | `api/subscribe.js` | Serverless function: validates + stores signup emails |
 | `supabase/schema.sql` | Table definitions + row-level security policies |
+| `supabase/admin_policies.sql` | Grants the one admin account access — already has the real admin email filled in |
 | `supabase/seed_posts.sql` | Three real starter devlog posts (optional) |
 | `404.html` | Custom not-found page |
 | `robots.txt` | Allows all crawlers |
 | `assets/logo.png`, `assets/styles.css` | Logo + shared stylesheet |
-| `README.md` | Step-by-step Supabase + Vercel setup instructions |
+| `README.md` | Step-by-step Supabase + Vercel setup instructions, including admin panel setup |
 
 ## Status checklist
 
@@ -53,16 +56,26 @@ row-level security only lets it read posts marked `published = true`.
       (Vercel misdetected it as Next.js from `package.json` alone and the
       build failed; see README for the fix)
 - [x] PR #1 merged — initial site + backend
-- [x] PR #2 — SEO meta tags, 404 page, robots.txt, seed devlog posts (check
-      GitHub for current merge status)
+- [x] PR #2 merged — SEO meta tags, 404 page, robots.txt, seed devlog posts
+- [x] PR #3 merged — real app portfolio (AgeCalc, WhenLast, Numboid),
+      About page, admin panel, location + contact info in the footer
+- [x] Real portfolio and location/contact facts verified against a
+      compiled company profile (Aug 2026) — replaced earlier guesses
+- [x] Admin panel built (`/admin`) — RLS policy already has the real
+      admin email (`eahsanurrahman07@gmail.com`) filled in
 - [ ] Supabase project created (user doing this manually)
-- [ ] Real Supabase keys wired in: anon key into `devlog/index.html`,
-      service-role key + URL into Vercel's Environment Variables
-- [ ] `supabase/seed_posts.sql` run, so devlog isn't empty at launch
+- [ ] Real Supabase keys wired in: anon key into `devlog/index.html` AND
+      `admin/index.html`, service-role key + URL into Vercel's
+      Environment Variables
+- [ ] `supabase/schema.sql`, then `supabase/admin_policies.sql`, then
+      (optionally) `supabase/seed_posts.sql` — run in that order
+- [ ] One Supabase Auth user created by hand for the admin account, and
+      public signup turned off (README step 5)
 - [ ] Custom domain (currently running on the default `*.vercel.app` address)
 - [ ] GitHub repos made private (pending — see gotcha below before doing this)
-- [ ] Admin panel for managing content without editing code (requested,
-      not yet scoped — see open questions)
+
+Note: as of this update, changes get merged automatically once pushed —
+no more waiting for a manual "Merge pull request" click.
 
 ## Known gotchas — don't relearn these the hard way
 
@@ -99,8 +112,5 @@ it appears on `/devlog` immediately since that page reads live.
 
 ## Open questions / not yet decided
 
-- What else should live on the site beyond what's here now (an About page?
-  more sections?) — needs specifics from the studio
-- Whether a custom admin panel (beyond Supabase's own Table Editor, which
-  already covers "add a devlog post with no code") is worth building, and
-  if so, what it should manage
+- Real screenshots/media for the games and apps (currently no visuals
+  beyond the logo) — needs actual image files from the studio
