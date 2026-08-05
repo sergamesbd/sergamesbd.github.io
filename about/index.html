@@ -42,19 +42,44 @@
   <p>S.E.R Games is an independent studio based in Dhaka, Bangladesh, building apps and games — shipped work, no framework we won't finish.</p>
 </div>
 
-<section class="block">
+<section class="block" data-reveal>
   <div class="wrap">
     <h2>What we've shipped</h2>
     <div class="rule"></div>
     <div style="display:flex; flex-direction:column; gap:22px; font-size:14px; line-height:1.85; color:var(--bone-dim); font-weight:300;">
       <div>We started out making games — <strong style="color:var(--bone); font-weight:500;">Ultimate Street Football</strong> and <strong style="color:var(--bone); font-weight:500;">SkyCraft</strong> first, then <strong style="color:var(--bone); font-weight:500;">MPSC Warriors</strong>, a class-based multiplayer FPS fought out across deathmatch, team deathmatch and capture the flag, and <strong style="color:var(--bone); font-weight:500;">Sphere Flyer</strong>, a tilt-to-steer arcade game for Android.</div>
-      <div>From there we broadened into everyday utility and productivity apps: <strong style="color:var(--bone); font-weight:500;">AgeCalc</strong>, an age calculator with milestone tracking and live ticking stats; <strong style="color:var(--bone); font-weight:500;">WhenLast</strong>, a habit tracker for the things you forget you're overdue on; and <strong style="color:var(--bone); font-weight:500;">Numboid</strong>, an offline number puzzle. Different formats, on purpose — we'd rather prove we can finish more than one kind of thing than get boxed into a single format.</div>
+      <div>From there we broadened into everyday utility and productivity apps: <strong style="color:var(--bone); font-weight:500;">AgeCalc</strong>, an age calculator with milestone tracking and live ticking stats; <strong style="color:var(--bone); font-weight:500;">WhenLast</strong>, a habit tracker for the things you forget you're overdue on; <strong style="color:var(--bone); font-weight:500;">Numboid</strong>, an offline number puzzle; and <strong style="color:var(--bone); font-weight:500;">Walliyo</strong>, 4K wallpapers. Different formats, on purpose — we'd rather prove we can finish more than one kind of thing than get boxed into a single format.</div>
       <a href="/#games" style="font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:0.18em; text-transform:uppercase; color:var(--bone); border-bottom:1px solid var(--line-strong); align-self:flex-start; padding-bottom:4px;">See everything on the homepage</a>
     </div>
   </div>
 </section>
 
-<section class="block">
+<section class="block" data-reveal>
+  <div class="wrap">
+    <h2>The Team</h2>
+    <div class="rule"></div>
+    <div class="team-grid">
+      <div class="team-card">
+        <div class="team-avatar">S</div>
+        <div>
+          <strong>Syed Eahsanur Rahman</strong>
+          <div class="role">Founder</div>
+        </div>
+        <a class="li-link" href="https://www.linkedin.com/in/syed-eahsanur-rahman" target="_blank" rel="noopener">LinkedIn ↗</a>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar">F</div>
+        <div>
+          <strong>Faiyaz Abrar</strong>
+          <div class="role">COO</div>
+        </div>
+        <a class="li-link" href="https://www.linkedin.com/in/faiyaz-abrar" target="_blank" rel="noopener">LinkedIn ↗</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" data-reveal>
   <div class="wrap">
     <h2>How we work</h2>
     <div class="rule"></div>
@@ -65,7 +90,7 @@
   </div>
 </section>
 
-<section class="block">
+<section class="block" data-reveal>
   <div class="wrap">
     <h2>What's next</h2>
     <div class="rule"></div>
@@ -109,6 +134,23 @@
         container.appendChild(a);
       });
     } catch (err) { console.error(err); }
+  })();
+</script>
+
+<script>
+  (function revealOnScroll() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const els = document.querySelectorAll('[data-reveal]');
+    if (!els.length || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    els.forEach((el) => io.observe(el));
   })();
 </script>
 
