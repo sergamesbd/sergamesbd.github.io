@@ -31,6 +31,7 @@
     <a href="/#games">Games</a>
     <a href="/devlog/" aria-current="page">Devlog</a>
     <a href="/about/">About</a>
+    <a href="/faq/">FAQ</a>
   </nav>
   <a class="cta" href="/#notify">Get notified</a>
 </header>
@@ -107,10 +108,27 @@
         .order('published_at', { ascending: false });
       if (error) throw error;
       render(data || []);
+      loadFooterLinks(client);
     } catch (err) {
       console.error(err);
       list.innerHTML = '<div class="devlog-empty">Couldn\'t load posts right now.</div>';
     }
+  }
+
+  async function loadFooterLinks(client) {
+    try {
+      const { data } = await client.from('site_links').select('label, url').order('sort_order', { ascending: true });
+      if (!data || !data.length) return;
+      const container = document.querySelector('footer .links');
+      data.forEach((link) => {
+        const a = document.createElement('a');
+        a.href = link.url;
+        a.textContent = link.label;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        container.appendChild(a);
+      });
+    } catch (err) { console.error(err); }
   }
 
   load();

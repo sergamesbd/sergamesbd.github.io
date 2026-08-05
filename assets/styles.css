@@ -130,18 +130,30 @@
   .devlog-post-body { max-width: 760px; margin: 0 auto; padding: 0 40px 120px; color: var(--bone-dim); font-weight: 300; font-size: 15px; line-height: 1.9; white-space: pre-wrap; }
   .devlog-post-back { display: inline-block; margin-top: 24px; }
 
+  .faq-list { max-width: 760px; margin: 0 auto; padding: 0 40px 120px; display: flex; flex-direction: column; }
+  .faq-item { border-top: 1px solid var(--line); padding: 22px 0; }
+  .faq-item:last-child { border-bottom: 1px solid var(--line); }
+  .faq-item summary { cursor: pointer; font-size: 17px; font-weight: 500; color: var(--bone); list-style: none; display: flex; justify-content: space-between; align-items: baseline; gap: 20px; }
+  .faq-item summary::-webkit-details-marker { display: none; }
+  .faq-item summary::after { content: '+'; font-family: 'IBM Plex Mono', monospace; color: var(--bone-dimmer); font-size: 20px; flex-shrink: 0; }
+  .faq-item[open] summary::after { content: '\2212'; }
+  .faq-item p { color: var(--bone-dim); font-weight: 300; font-size: 14px; line-height: 1.8; margin: 14px 0 0; }
+
   .admin-wrap { max-width: 860px; margin: 0 auto; padding: 140px 40px 120px; display: flex; flex-direction: column; gap: 48px; }
   .admin-card { border: 1px solid var(--line); background: var(--panel); padding: 32px; display: flex; flex-direction: column; gap: 18px; }
   .admin-card h2 { font-family: 'Bodoni Moda', serif; font-size: 24px; margin: 0; font-weight: 500; }
   .admin-form { display: flex; flex-direction: column; gap: 14px; }
   .admin-form label { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--bone-dimmer); display: flex; flex-direction: column; gap: 6px; }
-  .admin-form input[type="text"], .admin-form input[type="email"], .admin-form input[type="password"], .admin-form textarea {
+  .admin-form input[type="text"], .admin-form input[type="email"], .admin-form input[type="password"], .admin-form input[type="url"], .admin-form input[type="number"], .admin-form textarea {
     background: transparent; border: 1px solid var(--line-strong); padding: 12px 14px; color: var(--bone);
     font-family: 'IBM Plex Mono', monospace; font-size: 13px; outline: none; width: 100%;
   }
   .admin-form textarea { min-height: 140px; resize: vertical; }
   .admin-form .checkbox-row { flex-direction: row; align-items: center; gap: 10px; }
   .admin-form .checkbox-row input { width: auto; }
+  .admin-form .form-row { display: flex; flex-direction: row; gap: 14px; }
+  .admin-form .form-row > label { flex: 1; }
+  .admin-form .form-row > label.narrow { flex: 0 0 100px; }
   .admin-actions { display: flex; gap: 12px; flex-wrap: wrap; }
   .admin-btn {
     padding: 12px 22px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.16em;
