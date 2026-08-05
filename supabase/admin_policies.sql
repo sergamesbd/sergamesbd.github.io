@@ -14,11 +14,11 @@
 -- "Published posts are public" policy that anonymous visitors use.
 create policy "Admin can manage posts"
   on posts for all
-  using (auth.jwt() ->> 'email' = 'REPLACE_WITH_ADMIN_EMAIL')
-  with check (auth.jwt() ->> 'email' = 'REPLACE_WITH_ADMIN_EMAIL');
+  using (auth.jwt() ->> 'email' = 'eahsanurrahman07@gmail.com')
+  with check (auth.jwt() ->> 'email' = 'eahsanurrahman07@gmail.com');
 
 -- Lets the matching authenticated user view the subscribers list. Nobody
 -- else can — the anon key still has zero access to this table, as before.
 create policy "Admin can view subscribers"
   on subscribers for select
-  using (auth.jwt() ->> 'email' = 'REPLACE_WITH_ADMIN_EMAIL');
+  using (auth.jwt() ->> 'email' = 'eahsanurrahman07@gmail.com');
