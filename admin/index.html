@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin — S.E.R Games</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..500;1,6..96,400&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+
+<header>
+  <a class="brand" href="/">
+    <img src="/assets/logo.png" alt="S.E.R Games">
+    <span>S.E.R Games</span>
+  </a>
+  <nav>
+    <a href="/#games">Games</a>
+    <a href="/devlog/">Devlog</a>
+    <a href="/about/">About</a>
+  </nav>
+</header>
+
+<div class="admin-wrap">
+
+  <!-- Logged out -->
+  <div class="admin-card" id="login-card">
+    <h2>Admin login</h2>
+    <form class="admin-form" id="login-form">
+      <label>Email
+        <input type="email" name="email" required autocomplete="username">
+      </label>
+      <label>Password
+        <input type="password" name="password" required autocomplete="current-password">
+      </label>
+      <div class="admin-actions">
+        <button type="submit" class="admin-btn primary">Log in</button>
+      </div>
+      <div class="admin-msg" id="login-msg" role="status" aria-live="polite"></div>
+    </form>
+  </div>
+
+  <!-- Logged in -->
+  <div id="dashboard" style="display:none; flex-direction:column; gap:48px;">
+
+    <div style="display:flex; align-items:center; justify-content:space-between;">
+      <div class="label">Signed in as <span id="whoami" style="color:var(--bone);"></span></div>
+      <button class="admin-btn" id="logout-btn" type="button">Log out</button>
+    </div>
+
+    <div class="admin-card">
+      <h2 id="form-title">New devlog post</h2>
+      <form class="admin-form" id="post-form">
+        <input type="hidden" name="id">
+        <label>Slug (used in the post's URL-safe identifier, e.g. building-mpsc-warriors-classes)
+          <input type="text" name="slug" required pattern="[a-z0-9\-]+" title="lowercase letters, numbers, and hyphens only">
+        </label>
+        <label>Title
+          <input type="text" name="title" required>
+        </label>
+        <label>Body
+          <textarea name="body" required></textarea>
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" name="published">
+          <span>Published (visible on the public devlog immediately)</span>
+        </label>
+        <div class="admin-actions">
+          <button type="submit" class="admin-btn primary">Save post</button>
+          <button type="button" class="admin-btn" id="cancel-edit-btn" style="display:none;">Cancel edit</button>
+        </div>
+        <div class="admin-msg" id="post-msg" role="status" aria-live="polite"></div>
+      </form>
+    </div>
+
+    <div class="admin-card">
+      <h2>All posts</h2>
+      <div class="admin-list" id="posts-list">
+        <div class="admin-empty">Loading…</div>
+      </div>
+    </div>
+
+    <div class="admin-card">
+      <h2>Subscribers</h2>
+      <div class="admin-list" id="subscribers-list">
+        <div class="admin-empty">Loading…</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  <span>© 2026 S.E.R Games</span>
+  <div class="links">
+    <a href="/">Home</a>
+  </div>
+</footer>
+
+<!-- Fill these in once your Supabase project exists (see README.md) — the
+     same anon key used on the devlog page. Access to everything below is
+     gated by the admin_policies.sql RLS rules, not by this key being
+     secret. -->
+<script>
+  window.SUPABASE_URL = 'REPLACE_WITH_YOUR_SUPABASE_URL';
+  window.SUPABASE_ANON_KEY = 'REPLACE_WITH_YOUR_SUPABASE_ANON_KEY';
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+  const loginCard = document.getElementById('login-card');
+  const dashboard = document.getElementById('dashboard');
+  const whoami = document.getElementById('whoami');
+  const loginForm = document.getElementById('login-form');
+  const loginMsg = document.getElementById('login-msg');
+  const logoutBtn = document.getElementById('logout-btn');
+  const postForm = document.getElementById('post-form');
+  const postMsg = document.getElementById('post-msg');
+  const formTitle = document.getElementById('form-title');
+  const cancelEditBtn = document.getElementById('cancel-edit-btn');
+  const postsList = document.getElementById('posts-list');
+  const subscribersList = document.getElementById('subscribers-list');
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  if (window.SUPABASE_URL.startsWith('REPLACE_') || typeof window.supabase === 'undefined') {
+    loginMsg.textContent = 'Admin panel isn\'t connected to Supabase yet.';
+    loginMsg.dataset.state = 'error';
+  } else {
+    const client = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+
+    function showDashboard(session) {
+      loginCard.style.display = 'none';
+      dashboard.style.display = 'flex';
+      whoami.textContent = session.user.email;
+      loadPosts();
+      loadSubscribers();
+    }
+
+    function showLogin() {
+      loginCard.style.display = 'flex';
+      dashboard.style.display = 'none';
+    }
+
+    client.auth.getSession().then(({ data }) => {
+      if (data.session) showDashboard(data.session);
+    });
+    client.auth.onAuthStateChange((_event, session) => {
+      if (session) showDashboard(session); else showLogin();
+    });
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = loginForm.email.value.trim();
+      const password = loginForm.password.value;
+      loginMsg.textContent = 'Signing in…';
+      loginMsg.removeAttribute('data-state');
+      const { error } = await client.auth.signInWithPassword({ email, password });
+      if (error) {
+        loginMsg.textContent = error.message;
+        loginMsg.dataset.state = 'error';
+      } else {
+        loginMsg.textContent = '';
+        loginForm.reset();
+      }
+    });
+
+    logoutBtn.addEventListener('click', () => client.auth.signOut());
+
+    function resetPostForm() {
+      postForm.reset();
+      postForm.id.value = '';
+      formTitle.textContent = 'New devlog post';
+      cancelEditBtn.style.display = 'none';
+    }
+    cancelEditBtn.addEventListener('click', resetPostForm);
+
+    postForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = postForm.id.value || undefined;
+      const row = {
+        slug: postForm.slug.value.trim(),
+        title: postForm.title.value.trim(),
+        body: postForm.body.value.trim(),
+        published: postForm.published.checked,
+      };
+      if (row.published) row.published_at = new Date().toISOString();
+      if (id) row.id = id;
+
+      postMsg.textContent = 'Saving…';
+      postMsg.removeAttribute('data-state');
+      const { error } = await client.from('posts').upsert(row, { onConflict: 'slug' });
+      if (error) {
+        postMsg.textContent = error.message;
+        postMsg.dataset.state = 'error';
+        return;
+      }
+      postMsg.textContent = 'Saved.';
+      postMsg.dataset.state = 'ok';
+      resetPostForm();
+      loadPosts();
+    });
+
+    async function loadPosts() {
+      const { data, error } = await client
+        .from('posts')
+        .select('id, slug, title, body, published, published_at, created_at')
+        .order('created_at', { ascending: false });
+      if (error) {
+        postsList.innerHTML = `<div class="admin-empty">Couldn't load posts: ${escapeHtml(error.message)}</div>`;
+        return;
+      }
+      if (!data.length) {
+        postsList.innerHTML = '<div class="admin-empty">No posts yet.</div>';
+        return;
+      }
+      postsList.innerHTML = data.map((post) => `
+        <div class="admin-row">
+          <div class="admin-row-title">
+            <strong>${escapeHtml(post.title)}</strong>
+            <span>/${escapeHtml(post.slug)}</span>
+          </div>
+          <div class="admin-actions">
+            <span class="admin-badge ${post.published ? 'published' : ''}">${post.published ? 'Published' : 'Draft'}</span>
+            <button class="admin-btn" data-action="toggle" data-id="${post.id}" data-published="${post.published}" type="button">${post.published ? 'Unpublish' : 'Publish'}</button>
+            <button class="admin-btn" data-action="edit" data-id="${post.id}" type="button">Edit</button>
+            <button class="admin-btn danger" data-action="delete" data-id="${post.id}" type="button">Delete</button>
+          </div>
+        </div>
+      `).join('');
+
+      postsList.querySelectorAll('[data-action="edit"]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const post = data.find((p) => String(p.id) === btn.dataset.id);
+          postForm.id.value = post.id;
+          postForm.slug.value = post.slug;
+          postForm.title.value = post.title;
+          postForm.body.value = post.body;
+          postForm.published.checked = post.published;
+          formTitle.textContent = `Editing "${post.title}"`;
+          cancelEditBtn.style.display = 'inline-block';
+          postForm.scrollIntoView({ behavior: 'smooth' });
+        });
+      });
+
+      postsList.querySelectorAll('[data-action="toggle"]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const nowPublished = btn.dataset.published !== 'true';
+          const row = { id: btn.dataset.id, published: nowPublished };
+          if (nowPublished) row.published_at = new Date().toISOString();
+          const { error } = await client.from('posts').update(row).eq('id', btn.dataset.id);
+          if (error) { alert(error.message); return; }
+          loadPosts();
+        });
+      });
+
+      postsList.querySelectorAll('[data-action="delete"]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          if (!confirm('Delete this post? This can\'t be undone.')) return;
+          const { error } = await client.from('posts').delete().eq('id', btn.dataset.id);
+          if (error) { alert(error.message); return; }
+          loadPosts();
+        });
+      });
+    }
+
+    async function loadSubscribers() {
+      const { data, error } = await client
+        .from('subscribers')
+        .select('email, source, created_at')
+        .order('created_at', { ascending: false });
+      if (error) {
+        subscribersList.innerHTML = `<div class="admin-empty">Couldn't load subscribers: ${escapeHtml(error.message)}</div>`;
+        return;
+      }
+      if (!data.length) {
+        subscribersList.innerHTML = '<div class="admin-empty">No signups yet.</div>';
+        return;
+      }
+      subscribersList.innerHTML = `<div class="admin-empty" style="padding:0 0 16px; text-align:left;">${data.length} total</div>` +
+        data.map((sub) => `
+          <div class="admin-row">
+            <div class="admin-row-title">
+              <strong>${escapeHtml(sub.email)}</strong>
+              <span>${new Date(sub.created_at).toLocaleString()} · ${escapeHtml(sub.source || 'homepage')}</span>
+            </div>
+          </div>
+        `).join('');
+    }
+  }
+</script>
+
+</body>
+</html>
