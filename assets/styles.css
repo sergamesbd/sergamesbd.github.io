@@ -65,11 +65,14 @@
   section.block h2 { font-size: 34px; line-height: 1.2; letter-spacing: -0.01em; margin: 0; text-wrap: pretty; }
 
   .game-card {
-    border: 1px solid var(--line); background: var(--panel); padding: 32px;
+    --accent: var(--red-light);
+    position: relative; overflow: hidden;
+    border: 1px solid var(--line); background: var(--panel); padding: 32px 32px 28px;
     display: flex; flex-direction: column; gap: 16px;
-    transition: border-color 240ms ease, transform 240ms ease, background 240ms ease;
+    transition: border-color 240ms ease, transform 240ms ease, background 240ms ease, box-shadow 240ms ease;
   }
-  .game-card:hover { border-color: var(--line-strong); transform: translateY(-3px); background: #101013; }
+  .game-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--accent); }
+  .game-card:hover { border-color: var(--accent); transform: translateY(-4px); background: #101013; box-shadow: 0 20px 44px -26px var(--accent); }
   .game-card-head { display: flex; align-items: center; gap: 16px; }
   .game-card .icon { width: 56px; height: 56px; border-radius: 14px; flex-shrink: 0; border: 1px solid var(--line); }
   .game-card-head-text { display: flex; flex-direction: column; gap: 8px; }
@@ -81,10 +84,30 @@
   .game-card .meta span:last-child { color: var(--bone); }
   .game-card .play-link { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--bone); border-bottom: 1px solid var(--line-strong); align-self: flex-start; padding-bottom: 4px; margin-top: 4px; }
   .game-list { display: flex; flex-direction: column; gap: 24px; }
+  .game-list.grid-2 { display: grid; grid-template-columns: 1fr; gap: 24px; }
+  @media (min-width: 860px) {
+    .game-list.grid-2 { grid-template-columns: 1fr 1fr; }
+  }
+  .game-card.featured h3 { font-size: 32px; }
+  .game-card.featured .game-shots { grid-template-columns: 1fr 1fr; }
 
   .game-shots { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
   .game-shots img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 16/9; border: 1px solid var(--line); transition: transform 400ms ease; }
   .game-shots a:hover img { transform: scale(1.03); }
+
+  .stat-strip { display: flex; flex-wrap: wrap; justify-content: center; padding: 56px 40px; border-bottom: 1px solid var(--line); }
+  .stat-strip .stat { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0 48px; border-left: 1px solid var(--line); }
+  .stat-strip .stat:first-child { border-left: none; }
+  .stat-strip .stat .num { font-family: 'Bodoni Moda', serif; font-size: 44px; line-height: 1; color: var(--bone); }
+  .stat-strip .stat .stat-label { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--bone-dimmer); text-align: center; }
+  @media (max-width: 700px) {
+    .stat-strip { gap: 28px 0; }
+    .stat-strip .stat { border-left: none; padding: 0 20px; }
+  }
+
+  .statement { padding: 110px 40px; text-align: center; border-bottom: 1px solid var(--line); position: relative; overflow: hidden;
+    background: radial-gradient(ellipse 60% 90% at 50% 50%, rgba(143,42,36,0.14), transparent 70%); }
+  .statement p { font-family: 'Bodoni Moda', serif; font-size: clamp(28px, 4vw, 46px); line-height: 1.3; max-width: 840px; margin: 0 auto; color: var(--bone); text-wrap: balance; }
 
   .team-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 32px; }
   .team-card { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
