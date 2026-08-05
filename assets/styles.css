@@ -121,7 +121,14 @@
   .devlog-post .date { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--bone-dimmer); }
   .devlog-post h2 { font-size: 26px; margin: 0; font-weight: 500; }
   .devlog-post p { color: var(--bone-dim); font-weight: 300; margin: 0; font-size: 14px; line-height: 1.75; }
+  .devlog-post .read-more { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--bone-dimmer); align-self: flex-start; margin-top: 4px; }
   .devlog-empty { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 48px 0; text-align: center; color: var(--bone-dimmer); font-size: 13px; letter-spacing: 0.06em; }
+
+  .devlog-post-header { max-width: 760px; margin: 0 auto; padding: 140px 40px 40px; display: flex; flex-direction: column; gap: 16px; }
+  .devlog-post-header .date { font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--bone-dimmer); }
+  .devlog-post-header h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.15; margin: 0; }
+  .devlog-post-body { max-width: 760px; margin: 0 auto; padding: 0 40px 120px; color: var(--bone-dim); font-weight: 300; font-size: 15px; line-height: 1.9; white-space: pre-wrap; }
+  .devlog-post-back { display: inline-block; margin-top: 24px; }
 
   .admin-wrap { max-width: 860px; margin: 0 auto; padding: 140px 40px 120px; display: flex; flex-direction: column; gap: 48px; }
   .admin-card { border: 1px solid var(--line); background: var(--panel); padding: 32px; display: flex; flex-direction: column; gap: 18px; }

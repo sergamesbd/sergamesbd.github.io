@@ -6,6 +6,7 @@ signups, backed by a Supabase database. No build step — plain HTML/CSS/JS.
 ```
 index.html            Homepage (hero, portfolio, "in development" signup, studio)
 devlog/index.html     Devlog list, reads published posts from Supabase
+devlog/post.html      Full devlog post page (linked from the list)
 about/index.html      About page
 admin/index.html      Password-protected panel: manage devlog posts + view signups
 404.html              Custom not-found page
@@ -38,10 +39,11 @@ supabase/admin_policies.sql  Grants the admin panel access (see step 5)
    devlog with three real posts instead of launching empty. Edit or delete
    any of them afterward from **Table Editor → posts**.
 
-## 2. Wire the anon key into the devlog page
+## 2. Wire the anon key into the devlog pages
 
-Open `devlog/index.html`, find these two lines near the bottom, and replace
-them with your real Project URL and anon key:
+Open **both** `devlog/index.html` and `devlog/post.html`, find these two
+lines near the bottom of each, and replace them with your real Project URL
+and anon key (same two values in both files):
 
 ```js
 const SUPABASE_URL = 'REPLACE_WITH_YOUR_SUPABASE_URL';
@@ -50,7 +52,8 @@ const SUPABASE_ANON_KEY = 'REPLACE_WITH_YOUR_SUPABASE_ANON_KEY';
 
 This is safe to commit — the anon key can only read posts you've marked
 `published = true` in the database (enforced by the RLS policy in
-`schema.sql`, not by this being secret).
+`schema.sql`, not by this being secret). `admin/index.html` needs the same
+two values too, if you've set up the admin panel (step 5).
 
 To publish a devlog post later: Supabase dashboard → **Table Editor** →
 `posts` → insert a row with `title`, `body`, `published = true`, and

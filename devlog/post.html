@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Devlog — S.E.R Games</title>
+<meta name="description" content="Development notes from S.E.R Games.">
+<link rel="icon" href="/assets/logo.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="S.E.R Games">
+<meta property="og:title" content="Devlog — S.E.R Games">
+<meta property="og:description" content="Development notes from S.E.R Games.">
+<meta property="og:image" content="/assets/logo.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Devlog — S.E.R Games">
+<meta name="twitter:description" content="Development notes from S.E.R Games.">
+<meta name="twitter:image" content="/assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..500;1,6..96,400&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+
+<header>
+  <a class="brand" href="/">
+    <img src="/assets/logo.png" alt="S.E.R Games">
+    <span>S.E.R Games</span>
+  </a>
+  <nav>
+    <a href="/#games">Games</a>
+    <a href="/devlog/" aria-current="page">Devlog</a>
+    <a href="/about/">About</a>
+  </nav>
+  <a class="cta" href="/#notify">Get notified</a>
+</header>
+
+<div class="devlog-post-header" id="post-header">
+  <span class="date">Loading…</span>
+</div>
+<div class="devlog-post-body" id="post-body"></div>
+
+<footer>
+  <span>© 2026 S.E.R Games · Dhaka, Bangladesh</span>
+  <div class="links">
+    <a href="mailto:contents.sergames@gmail.com">contents.sergames@gmail.com</a>
+    <a href="/devlog/">Devlog</a>
+  </div>
+</footer>
+
+<!-- Fill these in once your Supabase project exists (see README.md). Same
+     values as devlog/index.html and admin/index.html. -->
+<script>
+  window.SUPABASE_URL = 'REPLACE_WITH_YOUR_SUPABASE_URL';
+  window.SUPABASE_ANON_KEY = 'REPLACE_WITH_YOUR_SUPABASE_ANON_KEY';
+</script>
+<script
+  src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"
+  onerror="document.getElementById('post-header').innerHTML = '<h1 class=&quot;serif&quot;>Couldn\'t load this post.</h1>'"
+></script>
+<script>
+  const headerEl = document.getElementById('post-header');
+  const bodyEl = document.getElementById('post-body');
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  function showMissing(message) {
+    headerEl.innerHTML = `<h1 class="serif">${escapeHtml(message)}</h1>`;
+    bodyEl.innerHTML = '<a class="devlog-post-back" href="/devlog/" style="font-family:\'IBM Plex Mono\', monospace; font-size:11px; letter-spacing:0.18em; text-transform:uppercase; color:var(--bone); border-bottom:1px solid var(--line-strong); padding-bottom:4px;">← Back to the devlog</a>';
+  }
+
+  async function load() {
+    const slug = new URLSearchParams(window.location.search).get('slug');
+    if (!slug) { showMissing("There's no post here."); return; }
+
+    if (window.SUPABASE_URL.startsWith('REPLACE_')) {
+      showMissing("Devlog isn't connected yet.");
+      return;
+    }
+    if (typeof window.supabase === 'undefined') {
+      showMissing("Couldn't load this post right now.");
+      return;
+    }
+    try {
+      const client = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+      const { data, error } = await client
+        .from('posts')
+        .select('title, body, published_at, created_at')
+        .eq('slug', slug)
+        .eq('published', true)
+        .single();
+      if (error || !data) { showMissing("This post doesn't exist, or isn't published yet."); return; }
+
+      document.title = `${data.title} — S.E.R Games`;
+      const date = new Date(data.published_at || data.created_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+      headerEl.innerHTML = `
+        <span class="date">${date}</span>
+        <h1 class="serif">${escapeHtml(data.title)}</h1>
+      `;
+      bodyEl.innerHTML = `
+        <div>${escapeHtml(data.body).replace(/\n/g, '<br>')}</div>
+        <a class="devlog-post-back" href="/devlog/" style="font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:0.18em; text-transform:uppercase; color:var(--bone); border-bottom:1px solid var(--line-strong); padding-bottom:4px;">← Back to the devlog</a>
+      `;
+    } catch (err) {
+      console.error(err);
+      showMissing("Couldn't load this post right now.");
+    }
+  }
+
+  load();
+</script>
+
+</body>
+</html>

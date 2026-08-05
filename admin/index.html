@@ -229,6 +229,7 @@
           </div>
           <div class="admin-actions">
             <span class="admin-badge ${post.published ? 'published' : ''}">${post.published ? 'Published' : 'Draft'}</span>
+            ${post.published ? `<a class="admin-btn" href="/devlog/post.html?slug=${encodeURIComponent(post.slug)}" target="_blank" rel="noopener">View</a>` : ''}
             <button class="admin-btn" data-action="toggle" data-id="${post.id}" data-published="${post.published}" type="button">${post.published ? 'Unpublish' : 'Publish'}</button>
             <button class="admin-btn" data-action="edit" data-id="${post.id}" type="button">Edit</button>
             <button class="admin-btn danger" data-action="delete" data-id="${post.id}" type="button">Delete</button>
