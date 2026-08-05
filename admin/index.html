@@ -22,6 +22,7 @@
     <a href="/#games">Games</a>
     <a href="/devlog/">Devlog</a>
     <a href="/about/">About</a>
+    <a href="/faq/">FAQ</a>
   </nav>
 </header>
 
@@ -85,6 +86,70 @@
     </div>
 
     <div class="admin-card">
+      <h2 id="link-form-title">New link</h2>
+      <form class="admin-form" id="link-form">
+        <input type="hidden" name="id">
+        <div class="form-row">
+          <label>Label (e.g. YouTube)
+            <input type="text" name="label" required>
+          </label>
+          <label class="narrow">Order
+            <input type="number" name="sort_order" value="0" required>
+          </label>
+        </div>
+        <label>URL
+          <input type="url" name="url" required placeholder="https://youtube.com/@sergames">
+        </label>
+        <div class="admin-actions">
+          <button type="submit" class="admin-btn primary">Save link</button>
+          <button type="button" class="admin-btn" id="cancel-link-edit-btn" style="display:none;">Cancel edit</button>
+        </div>
+        <div class="admin-msg" id="link-msg" role="status" aria-live="polite"></div>
+      </form>
+    </div>
+
+    <div class="admin-card">
+      <h2>Footer links</h2>
+      <div class="admin-list" id="links-list">
+        <div class="admin-empty">Loading…</div>
+      </div>
+    </div>
+
+    <div class="admin-card">
+      <h2 id="faq-form-title">New FAQ</h2>
+      <form class="admin-form" id="faq-form">
+        <input type="hidden" name="id">
+        <label>Question
+          <input type="text" name="question" required>
+        </label>
+        <label>Answer
+          <textarea name="answer" required></textarea>
+        </label>
+        <div class="form-row">
+          <label class="checkbox-row" style="flex:1;">
+            <input type="checkbox" name="published" checked>
+            <span>Published</span>
+          </label>
+          <label class="narrow">Order
+            <input type="number" name="sort_order" value="0" required>
+          </label>
+        </div>
+        <div class="admin-actions">
+          <button type="submit" class="admin-btn primary">Save FAQ</button>
+          <button type="button" class="admin-btn" id="cancel-faq-edit-btn" style="display:none;">Cancel edit</button>
+        </div>
+        <div class="admin-msg" id="faq-msg" role="status" aria-live="polite"></div>
+      </form>
+    </div>
+
+    <div class="admin-card">
+      <h2>All FAQs</h2>
+      <div class="admin-list" id="faqs-list">
+        <div class="admin-empty">Loading…</div>
+      </div>
+    </div>
+
+    <div class="admin-card">
       <h2>Subscribers</h2>
       <div class="admin-list" id="subscribers-list">
         <div class="admin-empty">Loading…</div>
@@ -123,6 +188,16 @@
   const cancelEditBtn = document.getElementById('cancel-edit-btn');
   const postsList = document.getElementById('posts-list');
   const subscribersList = document.getElementById('subscribers-list');
+  const linkForm = document.getElementById('link-form');
+  const linkMsg = document.getElementById('link-msg');
+  const linkFormTitle = document.getElementById('link-form-title');
+  const cancelLinkEditBtn = document.getElementById('cancel-link-edit-btn');
+  const linksList = document.getElementById('links-list');
+  const faqForm = document.getElementById('faq-form');
+  const faqMsg = document.getElementById('faq-msg');
+  const faqFormTitle = document.getElementById('faq-form-title');
+  const cancelFaqEditBtn = document.getElementById('cancel-faq-edit-btn');
+  const faqsList = document.getElementById('faqs-list');
 
   function escapeHtml(str) {
     const div = document.createElement('div');
@@ -141,6 +216,8 @@
       dashboard.style.display = 'flex';
       whoami.textContent = session.user.email;
       loadPosts();
+      loadLinks();
+      loadFaqs();
       loadSubscribers();
     }
 
@@ -268,6 +345,182 @@
           const { error } = await client.from('posts').delete().eq('id', btn.dataset.id);
           if (error) { alert(error.message); return; }
           loadPosts();
+        });
+      });
+    }
+
+    function resetLinkForm() {
+      linkForm.reset();
+      linkForm.id.value = '';
+      linkForm.sort_order.value = '0';
+      linkFormTitle.textContent = 'New link';
+      cancelLinkEditBtn.style.display = 'none';
+    }
+    cancelLinkEditBtn.addEventListener('click', resetLinkForm);
+
+    linkForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = linkForm.id.value || undefined;
+      const row = {
+        label: linkForm.label.value.trim(),
+        url: linkForm.url.value.trim(),
+        sort_order: Number(linkForm.sort_order.value) || 0,
+      };
+      if (id) row.id = id;
+
+      linkMsg.textContent = 'Saving…';
+      linkMsg.removeAttribute('data-state');
+      const { error } = await client.from('site_links').upsert(row);
+      if (error) {
+        linkMsg.textContent = error.message;
+        linkMsg.dataset.state = 'error';
+        return;
+      }
+      linkMsg.textContent = 'Saved.';
+      linkMsg.dataset.state = 'ok';
+      resetLinkForm();
+      loadLinks();
+    });
+
+    async function loadLinks() {
+      const { data, error } = await client
+        .from('site_links')
+        .select('id, label, url, sort_order')
+        .order('sort_order', { ascending: true });
+      if (error) {
+        linksList.innerHTML = `<div class="admin-empty">Couldn't load links: ${escapeHtml(error.message)}</div>`;
+        return;
+      }
+      if (!data.length) {
+        linksList.innerHTML = '<div class="admin-empty">No links yet — add YouTube, Discord, anything else below.</div>';
+        return;
+      }
+      linksList.innerHTML = data.map((link) => `
+        <div class="admin-row">
+          <div class="admin-row-title">
+            <strong>${escapeHtml(link.label)}</strong>
+            <span>${escapeHtml(link.url)}</span>
+          </div>
+          <div class="admin-actions">
+            <button class="admin-btn" data-action="edit" data-id="${link.id}" type="button">Edit</button>
+            <button class="admin-btn danger" data-action="delete" data-id="${link.id}" type="button">Delete</button>
+          </div>
+        </div>
+      `).join('');
+
+      linksList.querySelectorAll('[data-action="edit"]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const link = data.find((l) => String(l.id) === btn.dataset.id);
+          linkForm.id.value = link.id;
+          linkForm.label.value = link.label;
+          linkForm.url.value = link.url;
+          linkForm.sort_order.value = link.sort_order;
+          linkFormTitle.textContent = `Editing "${link.label}"`;
+          cancelLinkEditBtn.style.display = 'inline-block';
+          linkForm.scrollIntoView({ behavior: 'smooth' });
+        });
+      });
+
+      linksList.querySelectorAll('[data-action="delete"]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          if (!confirm('Delete this link?')) return;
+          const { error } = await client.from('site_links').delete().eq('id', btn.dataset.id);
+          if (error) { alert(error.message); return; }
+          loadLinks();
+        });
+      });
+    }
+
+    function resetFaqForm() {
+      faqForm.reset();
+      faqForm.id.value = '';
+      faqForm.sort_order.value = '0';
+      faqForm.published.checked = true;
+      faqFormTitle.textContent = 'New FAQ';
+      cancelFaqEditBtn.style.display = 'none';
+    }
+    cancelFaqEditBtn.addEventListener('click', resetFaqForm);
+
+    faqForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = faqForm.id.value || undefined;
+      const row = {
+        question: faqForm.question.value.trim(),
+        answer: faqForm.answer.value.trim(),
+        published: faqForm.published.checked,
+        sort_order: Number(faqForm.sort_order.value) || 0,
+      };
+      if (id) row.id = id;
+
+      faqMsg.textContent = 'Saving…';
+      faqMsg.removeAttribute('data-state');
+      const { error } = await client.from('faqs').upsert(row);
+      if (error) {
+        faqMsg.textContent = error.message;
+        faqMsg.dataset.state = 'error';
+        return;
+      }
+      faqMsg.textContent = 'Saved.';
+      faqMsg.dataset.state = 'ok';
+      resetFaqForm();
+      loadFaqs();
+    });
+
+    async function loadFaqs() {
+      const { data, error } = await client
+        .from('faqs')
+        .select('id, question, answer, published, sort_order')
+        .order('sort_order', { ascending: true });
+      if (error) {
+        faqsList.innerHTML = `<div class="admin-empty">Couldn't load FAQs: ${escapeHtml(error.message)}</div>`;
+        return;
+      }
+      if (!data.length) {
+        faqsList.innerHTML = '<div class="admin-empty">No FAQs yet.</div>';
+        return;
+      }
+      faqsList.innerHTML = data.map((faq) => `
+        <div class="admin-row">
+          <div class="admin-row-title">
+            <strong>${escapeHtml(faq.question)}</strong>
+          </div>
+          <div class="admin-actions">
+            <span class="admin-badge ${faq.published ? 'published' : ''}">${faq.published ? 'Published' : 'Draft'}</span>
+            <button class="admin-btn" data-action="toggle" data-id="${faq.id}" data-published="${faq.published}" type="button">${faq.published ? 'Unpublish' : 'Publish'}</button>
+            <button class="admin-btn" data-action="edit" data-id="${faq.id}" type="button">Edit</button>
+            <button class="admin-btn danger" data-action="delete" data-id="${faq.id}" type="button">Delete</button>
+          </div>
+        </div>
+      `).join('');
+
+      faqsList.querySelectorAll('[data-action="edit"]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const faq = data.find((f) => String(f.id) === btn.dataset.id);
+          faqForm.id.value = faq.id;
+          faqForm.question.value = faq.question;
+          faqForm.answer.value = faq.answer;
+          faqForm.published.checked = faq.published;
+          faqForm.sort_order.value = faq.sort_order;
+          faqFormTitle.textContent = `Editing "${faq.question}"`;
+          cancelFaqEditBtn.style.display = 'inline-block';
+          faqForm.scrollIntoView({ behavior: 'smooth' });
+        });
+      });
+
+      faqsList.querySelectorAll('[data-action="toggle"]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const { error } = await client.from('faqs').update({ published: btn.dataset.published !== 'true' }).eq('id', btn.dataset.id);
+          if (error) { alert(error.message); return; }
+          loadFaqs();
+        });
+      });
+
+      faqsList.querySelectorAll('[data-action="delete"]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          if (!confirm('Delete this FAQ?')) return;
+          const { error } = await client.from('faqs').delete().eq('id', btn.dataset.id);
+          if (error) { alert(error.message); return; }
+          loadFaqs();
         });
       });
     }

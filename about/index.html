@@ -31,6 +31,7 @@
     <a href="/#games">Games</a>
     <a href="/devlog/">Devlog</a>
     <a href="/about/" aria-current="page">About</a>
+    <a href="/faq/">FAQ</a>
   </nav>
   <a class="cta" href="/#notify">Get notified</a>
 </header>
@@ -82,6 +83,34 @@
     <a href="/devlog/">Devlog</a>
   </div>
 </footer>
+
+<!-- Fill these in once your Supabase project exists (see README.md) — same
+     values used on the devlog/admin/faq pages. Only powers the footer's
+     extra links; everything else on this page works fine without it. -->
+<script>
+  window.SUPABASE_URL = 'REPLACE_WITH_YOUR_SUPABASE_URL';
+  window.SUPABASE_ANON_KEY = 'REPLACE_WITH_YOUR_SUPABASE_ANON_KEY';
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+  (async function loadFooterLinks() {
+    if (window.SUPABASE_URL.startsWith('REPLACE_') || typeof window.supabase === 'undefined') return;
+    try {
+      const client = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+      const { data } = await client.from('site_links').select('label, url').order('sort_order', { ascending: true });
+      if (!data || !data.length) return;
+      const container = document.querySelector('footer .links');
+      data.forEach((link) => {
+        const a = document.createElement('a');
+        a.href = link.url;
+        a.textContent = link.label;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        container.appendChild(a);
+      });
+    } catch (err) { console.error(err); }
+  })();
+</script>
 
 </body>
 </html>

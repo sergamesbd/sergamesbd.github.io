@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FAQ — S.E.R Games</title>
+<meta name="description" content="Common questions about S.E.R Games, our apps and games, and what's next.">
+<link rel="icon" href="/assets/logo.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="S.E.R Games">
+<meta property="og:title" content="FAQ — S.E.R Games">
+<meta property="og:description" content="Common questions about S.E.R Games, our apps and games, and what's next.">
+<meta property="og:image" content="/assets/logo.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="FAQ — S.E.R Games">
+<meta name="twitter:description" content="Common questions about S.E.R Games, our apps and games, and what's next.">
+<meta name="twitter:image" content="/assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..500;1,6..96,400&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+
+<header>
+  <a class="brand" href="/">
+    <img src="/assets/logo.png" alt="S.E.R Games">
+    <span>S.E.R Games</span>
+  </a>
+  <nav>
+    <a href="/#games">Games</a>
+    <a href="/devlog/">Devlog</a>
+    <a href="/about/">About</a>
+    <a href="/faq/" aria-current="page">FAQ</a>
+  </nav>
+  <a class="cta" href="/#notify">Get notified</a>
+</header>
+
+<div class="devlog-header">
+  <div class="label" style="font-family:'IBM Plex Mono', monospace;">FAQ</div>
+  <h1 class="serif">Questions, answered</h1>
+  <p>The ones that come up most. If yours isn't here, just email us.</p>
+</div>
+
+<div class="faq-list" id="faq-list">
+  <div class="devlog-empty">Loading…</div>
+</div>
+
+<footer>
+  <span>© 2026 S.E.R Games · Dhaka, Bangladesh</span>
+  <div class="links">
+    <a href="mailto:contents.sergames@gmail.com">contents.sergames@gmail.com</a>
+    <a href="/devlog/">Devlog</a>
+  </div>
+</footer>
+
+<!-- Fill these in once your Supabase project exists (see README.md). Same
+     values as the other Supabase-backed pages. -->
+<script>
+  window.SUPABASE_URL = 'REPLACE_WITH_YOUR_SUPABASE_URL';
+  window.SUPABASE_ANON_KEY = 'REPLACE_WITH_YOUR_SUPABASE_ANON_KEY';
+</script>
+<script
+  src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"
+  onerror="document.getElementById('faq-list').innerHTML = '<div class=&quot;devlog-empty&quot;>Couldn\'t load the FAQ right now.</div>'"
+></script>
+<script>
+  const list = document.getElementById('faq-list');
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  function render(faqs) {
+    if (!faqs.length) {
+      list.innerHTML = '<div class="devlog-empty">Nothing here yet. Check back soon.</div>';
+      return;
+    }
+    list.innerHTML = faqs.map((faq) => `
+      <details class="faq-item">
+        <summary>${escapeHtml(faq.question)}</summary>
+        <p>${escapeHtml(faq.answer)}</p>
+      </details>
+    `).join('');
+  }
+
+  async function load() {
+    if (window.SUPABASE_URL.startsWith('REPLACE_')) {
+      list.innerHTML = '<div class="devlog-empty">FAQ isn\'t connected yet.</div>';
+      return;
+    }
+    if (typeof window.supabase === 'undefined') {
+      list.innerHTML = '<div class="devlog-empty">Couldn\'t load the FAQ right now.</div>';
+      return;
+    }
+    try {
+      const client = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+      const { data, error } = await client
+        .from('faqs')
+        .select('question, answer')
+        .eq('published', true)
+        .order('sort_order', { ascending: true });
+      if (error) throw error;
+      render(data || []);
+      loadFooterLinks(client);
+    } catch (err) {
+      console.error(err);
+      list.innerHTML = '<div class="devlog-empty">Couldn\'t load the FAQ right now.</div>';
+    }
+  }
+
+  async function loadFooterLinks(client) {
+    try {
+      const { data } = await client.from('site_links').select('label, url').order('sort_order', { ascending: true });
+      if (!data || !data.length) return;
+      const container = document.querySelector('footer .links');
+      data.forEach((link) => {
+        const a = document.createElement('a');
+        a.href = link.url;
+        a.textContent = link.label;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        container.appendChild(a);
+      });
+    } catch (err) { console.error(err); }
+  }
+
+  load();
+</script>
+
+</body>
+</html>
