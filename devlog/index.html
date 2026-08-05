@@ -82,8 +82,9 @@
     list.innerHTML = posts.map((post) => `
       <article class="devlog-post">
         <span class="date">${new Date(post.published_at || post.created_at).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}</span>
-        <h2 class="serif">${escapeHtml(post.title)}</h2>
+        <a href="/devlog/post.html?slug=${encodeURIComponent(post.slug)}"><h2 class="serif">${escapeHtml(post.title)}</h2></a>
         <p>${escapeHtml(post.body).slice(0, 220)}${post.body.length > 220 ? '…' : ''}</p>
+        <a class="read-more" href="/devlog/post.html?slug=${encodeURIComponent(post.slug)}">Read the full post →</a>
       </article>
     `).join('');
   }
@@ -101,7 +102,7 @@
       const client = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
       const { data, error } = await client
         .from('posts')
-        .select('title, body, published_at, created_at')
+        .select('slug, title, body, published_at, created_at')
         .eq('published', true)
         .order('published_at', { ascending: false });
       if (error) throw error;
